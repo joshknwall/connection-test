@@ -1,0 +1,146 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Test</title>
+<style>
+*{box-sizing:border-box}
+body{font-family:-apple-system,sans-serif;margin:12px;background:#000;color:#fff;font-size:13px}
+h2{font-size:15px;margin:0 0 8px}
+.row{display:flex;justify-content:space-between;padding:5px 8px;margin:2px 0;border-radius:5px;font-family:monospace}
+.w{background:#333}.y{background:#1a3a1a;color:#4f4}.n{background:#3a1a1a;color:#f44}
+.ms{color:#888;font-size:11px}
+#r{margin-top:14px;padding:10px;background:#222;border-radius:6px;font-family:monospace;font-size:12px;word-break:break-all;user-select:all;-webkit-user-select:all;display:none}
+#b{margin-top:8px;padding:11px;background:#2563eb;color:#fff;border:none;border-radius:6px;font-size:14px;width:100%;display:none}
+#b.c{background:#16a34a}
+#m{font-size:12px;color:#aaa;margin-top:8px;display:none}
+</style>
+</head>
+<body>
+<h2>Testing...</h2>
+<div id="d"></div>
+<div id="r"></div>
+<button id="b" onclick="cp()">Tap to copy</button>
+<p id="m">Copy the text above and send it to me.</p>
+<script>
+var T=[
+{n:'GCR',u:'https://vless-proxy-659225550638.us-east1.run.app/health'},
+{n:'CFD',u:'https://v.helping-hand.website/'},
+{n:'PI',u:'https://helping-hand.duckdns.org/'},
+{n:'GOOG',u:'https://www.google.com/favicon.ico'},
+{n:'YT',u:'https://www.youtube.com/favicon.ico'},
+{n:'GAPI',u:'https://www.googleapis.com/generate_204'},
+{n:'GAE',u:'https://appengine.google.com/favicon.ico'},
+{n:'FB',u:'https://firebase.google.com/favicon.ico'},
+{n:'CF',u:'https://speed.cloudflare.com/favicon.ico'},
+{n:'CFP',u:'https://pages.cloudflare.com/favicon.ico'},
+{n:'AWS',u:'https://aws.amazon.com/favicon.ico'},
+{n:'S3',u:'https://s3.amazonaws.com/favicon.ico'},
+{n:'AZ',u:'https://azure.microsoft.com/favicon.ico'},
+{n:'MS',u:'https://www.microsoft.com/favicon.ico'},
+{n:'FAST',u:'https://www.fastly.com/favicon.ico'},
+{n:'AKAI',u:'https://www.akamai.com/favicon.ico'},
+{n:'VCL',u:'https://vercel.com/favicon.ico'},
+{n:'NTLF',u:'https://www.netlify.com/favicon.ico'},
+{n:'DENO',u:'https://deno.land/favicon.ico'},
+{n:'FLY',u:'https://fly.io/favicon.ico'},
+{n:'RAIL',u:'https://railway.app/favicon.ico'},
+{n:'RNDR',u:'https://render.com/favicon.ico'},
+{n:'GH',u:'https://github.com/favicon.ico'},
+{n:'GHP',u:'https://pages.github.com/favicon.ico'},
+{n:'GL',u:'https://about.gitlab.com/favicon.ico'},
+{n:'WA',u:'https://web.whatsapp.com/favicon.ico'},
+{n:'TG',u:'https://telegram.org/favicon.ico'},
+{n:'IG',u:'https://www.instagram.com/favicon.ico'},
+{n:'DGK',u:'https://www.digikala.com/favicon.ico'},
+{n:'APR',u:'https://www.aparat.com/favicon.ico'},
+{n:'APL',u:'https://www.apple.com/favicon.ico'},
+{n:'WIKI',u:'https://en.wikipedia.org/favicon.ico'},
+{n:'RDIT',u:'https://www.reddit.com/favicon.ico'},
+{n:'DROP',u:'https://www.dropbox.com/favicon.ico'},
+{n:'SUPA',u:'https://supabase.com/favicon.ico'},
+{n:'TWCH',u:'https://www.twitch.tv/favicon.ico'}
+];
+
+var R={},done=0,total=T.length;
+var el=document.getElementById('d');
+
+T.forEach(function(t){
+  var row=document.createElement('div');
+  row.className='row w';
+  row.id='r-'+t.n;
+  row.innerHTML='<span>'+t.n+'</span><span class="ms">...</span>';
+  el.appendChild(row);
+});
+
+function fin(n,ok,ms){
+  if(R[n]!==undefined)return;
+  R[n]=ok?'Y':'N';
+  var row=document.getElementById('r-'+n);
+  row.className='row '+(ok?'y':'n');
+  row.innerHTML='<span>'+n+'</span><span class="ms">'+(ok?ms+'ms':'TIMEOUT')+'</span>';
+  done++;
+  if(done>=total)showResult();
+}
+
+function showResult(){
+  var p=T.map(function(t){return t.n+':'+(R[t.n]||'N')}).join(' ');
+  document.getElementById('r').textContent=p;
+  document.getElementById('r').style.display='block';
+  document.getElementById('b').style.display='block';
+  document.getElementById('m').style.display='block';
+  document.querySelector('h2').textContent='Done. Send result:';
+}
+
+function cp(){
+  var t=document.getElementById('r').textContent;
+  if(navigator.clipboard){
+    navigator.clipboard.writeText(t).then(function(){
+      document.getElementById('b').textContent='Copied!';
+      document.getElementById('b').className='c';
+    });
+  }else{
+    var r=document.createRange();
+    r.selectNode(document.getElementById('r'));
+    window.getSelection().removeAllRanges();
+    window.getSelection().addRange(r);
+    document.execCommand('copy');
+    document.getElementById('b').textContent='Copied!';
+    document.getElementById('b').className='c';
+  }
+}
+
+// Timing-based image probe — most reliable cross-origin test in Safari
+// If server is reachable: onload or onerror fires fast (CORS blocks content but TCP connected)
+// If server is unreachable: nothing fires until our timeout
+T.forEach(function(t){
+  var start=Date.now();
+  var timedOut=false;
+  var img=new Image();
+
+  var timer=setTimeout(function(){
+    timedOut=true;
+    img.src='';
+    fin(t.n,false,0);
+  },6000);
+
+  img.onload=function(){
+    if(timedOut)return;
+    clearTimeout(timer);
+    fin(t.n,true,Date.now()-start);
+  };
+
+  img.onerror=function(){
+    if(timedOut)return;
+    clearTimeout(timer);
+    // onerror fires fast = server responded (CORS/not-image), still reachable
+    var elapsed=Date.now()-start;
+    fin(t.n,elapsed<5000,elapsed);
+  };
+
+  img.src=t.u+'?_='+Date.now();
+});
+</script>
+</body>
+</html>
