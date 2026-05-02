@@ -84,8 +84,21 @@ function fin(n,ok,ms){
   if(done>=total)showResult();
 }
 
+function shortUA(){
+  var u=navigator.userAgent;
+  var m;
+  if(m=u.match(/iPhone/))return 'iPhone';
+  if(m=u.match(/iPad/))return 'iPad';
+  if(m=u.match(/Android\s[\d.]+/))return m[0];
+  if(m=u.match(/Windows NT/))return 'Win';
+  if(m=u.match(/Mac OS X/))return 'Mac';
+  return u.slice(0,20);
+}
+
 function showResult(){
-  var p=T.map(function(t){return t.n+':'+(R[t.n]||'N')}).join(' ');
+  var ts=new Date().toISOString().replace(/:\d{2}\.\d{3}Z/,'Z');
+  var ua=shortUA();
+  var p='T:'+ts+' D:'+ua+' '+T.map(function(t){return t.n+':'+(R[t.n]||'N')}).join(' ');
   document.getElementById('r').textContent=p;
   document.getElementById('r').style.display='block';
   document.getElementById('b').style.display='block';
